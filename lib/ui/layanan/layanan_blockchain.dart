@@ -64,14 +64,20 @@ class LayananBlockchain {
 
   /// Memuat ABI dari berkas assets/abi_keanggotaan.json dengan fallback ke ABI statis
   Future<String> _ambilAbiKontrak() async {
-    if (_loadedAbiString != null && _loadedAbiString!.isNotEmpty) {
+    if (_loadedAbiString != null && _loadedAbiString!.trim().isNotEmpty) {
       return _loadedAbiString!;
     }
     try {
-      _loadedAbiString = await rootBundle.loadString('assets/abi_keanggotaan.json');
+      final loaded = await rootBundle.loadString('assets/abi_keanggotaan.json');
+      if (loaded.trim().isNotEmpty) {
+        _loadedAbiString = loaded;
+        return _loadedAbiString!;
+      }
+      _loadedAbiString = _kontrakAbiFallback;
       return _loadedAbiString!;
     } catch (e) {
       debugPrint('[LayananBlockchain] Load asset ABI warning, fallback to default ABI: $e');
+      _loadedAbiString = _kontrakAbiFallback;
       return _kontrakAbiFallback;
     }
   }
@@ -133,8 +139,8 @@ class LayananBlockchain {
       if (hasil.isNotEmpty && hasil.first is bool) {
         return hasil.first as bool;
       }
-    } catch (e) {
-      debugPrint('[LayananBlockchain] Error validasiKodeHash: $e');
+    } catch (e, st) {
+      debugPrint('[LayananBlockchain] Error validasiKodeHash: $e\n$st');
     }
     return false;
   }
