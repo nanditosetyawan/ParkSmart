@@ -20,7 +20,7 @@
 ---
 
 <p align="center">
-  <a href="https://nanditosetyawan.github.io/ParkSmart/player.html">
+  <a href="https://htmlpreview.github.io/?https://github.com/nanditosetyawan/ParkSmart/blob/main/docs/player.html">
     <img src="https://raw.githubusercontent.com/nanditosetyawan/ParkSmart/main/docs/parksmart-showcase-thumb.png" width="380" alt="▶ Tonton Demo ParkSmart — Klik untuk memutar video" />
   </a>
 </p>
