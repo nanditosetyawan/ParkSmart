@@ -5,16 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ParkSmart — Demo Aplikasi</title>
 
-  <!-- Fallback Google Fonts identik jika CDN jsDelivr sedang sync -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet" />
-
   <style>
     @font-face {
-      font-family: 'ParkBrush';
-      src: url('https://cdn.jsdelivr.net/gh/nanditosetyawan/ParkSmart@main/docs/fonts/PermanentMarker-Regular.ttf') format('truetype'),
-           url('./fonts/PermanentMarker-Regular.ttf') format('truetype');
+      font-family: 'BreakBrush';
+      src: url('https://cdn.jsdelivr.net/gh/nanditosetyawan/ParkSmart@main/docs/fonts/Break%20Brush.ttf') format('truetype'),
+           url('./fonts/Break%20Brush.ttf') format('truetype');
       font-weight: 400;
       font-style: normal;
       font-display: swap;
@@ -32,7 +27,7 @@
       overflow: hidden;
       background-color: #0e121b;
       color: #ffffff;
-      font-family: 'ParkBrush', 'Permanent Marker', cursive, sans-serif;
+      font-family: 'BreakBrush', cursive, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -198,12 +193,13 @@
     }
 
     .brush-text {
-      font-family: 'ParkBrush', 'Permanent Marker', cursive, sans-serif;
+      font-family: 'BreakBrush', cursive, sans-serif;
       color: #ffffff;
-      font-weight: 900;
-      font-size: clamp(1.35rem, min(3.6vw, 6.8dvh), 5.2rem);
-      line-height: 1.08;
-      letter-spacing: 0.04em;
+      font-weight: 800;
+      font-size: clamp(1.55rem, min(4.3vw, 7.8dvh), 6rem);
+      line-height: 1.15;
+      letter-spacing: 0.05em;
+      padding-inline: 0.12em;
       text-transform: uppercase;
       user-select: none;
       text-shadow:
@@ -213,6 +209,7 @@
 
     .side-right .brush-text {
       max-width: min-content;
+      box-sizing: content-box;
     }
 
     /* ============================================================
@@ -274,8 +271,8 @@
       }
 
       .brush-text {
-        font-size: clamp(1.15rem, 5.2vw, 2rem);
-        line-height: 1.05;
+        font-size: clamp(1.3rem, 6vw, 2.35rem);
+        line-height: 1.12;
       }
 
       .video-container {
