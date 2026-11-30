@@ -19,6 +19,16 @@
 
 ---
 
+<p align="center">
+  <video src="docs/parksmart-showcase.mp4" width="100%" controls autoplay muted loop>
+    Browser Anda tidak mendukung tag video. Silakan unduh video di <a href="docs/parksmart-showcase.mp4">sini</a>.
+  </video>
+</p>
+
+<br>
+
+---
+
 ## 📌 1. Deskripsi Eksekutif Proyek
 
 **ParkSmart ID** adalah aplikasi mobile pintar generasi baru yang mentransformasi tata kelola parkir perkotaan dari sistem manual konvensional menjadi ekosistem digital yang transparan, otomatis, dan terdesentralisasi. 
