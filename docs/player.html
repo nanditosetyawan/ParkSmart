@@ -3,90 +3,361 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ParkSmart — Demo Video</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+  <title>ParkSmart — Demo Aplikasi</title>
 
-    body {
-      background: #0d0d0f;
+  <!-- Fallback Google Fonts identik jika CDN jsDelivr sedang sync -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet" />
+
+  <style>
+    @font-face {
+      font-family: 'ParkBrush';
+      src: url('https://cdn.jsdelivr.net/gh/nanditosetyawan/ParkSmart@main/docs/fonts/PermanentMarker-Regular.ttf') format('truetype'),
+           url('./fonts/PermanentMarker-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0e121b;
+      color: #ffffff;
+      font-family: 'ParkBrush', 'Permanent Marker', cursive, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ============================================================
+       BACKGROUND ABSTRAK BERGERAK (TIDAK HITAM POLOS)
+       ============================================================ */
+    .bg-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(238, 108, 64, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 82% 78%, rgba(92, 152, 134, 0.14) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(30, 38, 56, 0.72) 0%, rgba(12, 16, 25, 0.96) 75%),
+        linear-gradient(135deg, #0d111a 0%, #161b28 50%, #1a171c 100%);
+    }
+
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(clamp(48px, 6vw, 96px));
+      opacity: 0.55;
+      will-change: transform;
+    }
+
+    .bg-orb--warm {
+      width: clamp(220px, 34vw, 520px);
+      height: clamp(220px, 34vw, 520px);
+      top: -8%;
+      left: -6%;
+      background: radial-gradient(circle, rgba(238, 108, 64, 0.36) 0%, rgba(238, 108, 64, 0.04) 70%, transparent 100%);
+      animation: orbDriftA 18s ease-in-out infinite alternate;
+    }
+
+    .bg-orb--sage {
+      width: clamp(240px, 38vw, 580px);
+      height: clamp(240px, 38vw, 580px);
+      bottom: -12%;
+      right: -8%;
+      background: radial-gradient(circle, rgba(105, 168, 146, 0.30) 0%, rgba(76, 128, 162, 0.05) 70%, transparent 100%);
+      animation: orbDriftB 22s ease-in-out infinite alternate;
+    }
+
+    .bg-grid-dots {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+      background-size: clamp(24px, 2.5vw, 38px) clamp(24px, 2.5vw, 38px);
+      mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.75) 20%, transparent 82%);
+      -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.75) 20%, transparent 82%);
+    }
+
+    .bg-abstract-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .dash-flow-1 {
+      stroke-dasharray: 22 16;
+      animation: dashForward 18s linear infinite;
+    }
+
+    .dash-flow-2 {
+      stroke-dasharray: 14 14 4 14;
+      animation: dashReverse 24s linear infinite;
+    }
+
+    .dash-flow-3 {
+      stroke-dasharray: 28 18;
+      animation: dashForward 30s linear infinite;
+    }
+
+    .orbit-cw {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spinCW 58s linear infinite;
+    }
+
+    .orbit-ccw {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spinCCW 46s linear infinite;
+    }
+
+    .node-pulse {
+      animation: nodeGlow 3.6s ease-in-out infinite;
+    }
+
+    .node-pulse-delay {
+      animation: nodeGlow 4.4s ease-in-out 1.4s infinite;
+    }
+
+    @keyframes orbDriftA {
+      0%   { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(8vw, 6vh) scale(1.12); }
+    }
+
+    @keyframes orbDriftB {
+      0%   { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-7vw, -7vh) scale(1.14); }
+    }
+
+    @keyframes dashForward {
+      from { stroke-dashoffset: 0; }
+      to   { stroke-dashoffset: -400; }
+    }
+
+    @keyframes dashReverse {
+      from { stroke-dashoffset: 0; }
+      to   { stroke-dashoffset: 400; }
+    }
+
+    @keyframes spinCW {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    @keyframes spinCCW {
+      from { transform: rotate(360deg); }
+      to   { transform: rotate(0deg); }
+    }
+
+    @keyframes nodeGlow {
+      0%, 100% { opacity: 0.25; }
+      50%      { opacity: 0.85; }
+    }
+
+    /* ============================================================
+       LAYOUT UTAMA RESPONSIF (1x LIHAT TANPA SCROLL)
+       ============================================================ */
+    .stage {
+      position: relative;
+      z-index: 1;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      padding: clamp(12px, 2.8vh, 32px) clamp(16px, 4vw, 64px);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      justify-items: center;
+      gap: clamp(16px, 4vw, 72px);
+      overflow: hidden;
+    }
+
+    .side-panel {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+    }
+
+    .side-left {
+      justify-self: end;
+      text-align: right;
+    }
+
+    .side-right {
+      justify-self: start;
+      text-align: left;
+    }
+
+    .brush-text {
+      font-family: 'ParkBrush', 'Permanent Marker', cursive, sans-serif;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: clamp(1.35rem, min(3.6vw, 6.8dvh), 5.2rem);
+      line-height: 1.08;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      user-select: none;
+      text-shadow:
+        0 4px 20px rgba(0, 0, 0, 0.65),
+        0 0 36px rgba(255, 255, 255, 0.10);
+    }
+
+    .side-right .brush-text {
+      max-width: min-content;
+    }
+
+    /* ============================================================
+       VIDEO PLAYER CONTAINER (RASIO 9:16, RESPONSIF & PAS 1 LAYAR)
+       ============================================================ */
+    .video-container {
+      width: min(calc(82vh * 9 / 16), 44vw);
+      width: min(calc(82dvh * 9 / 16), 44vw);
+      max-height: calc(100vh - 32px);
+      max-height: calc(100dvh - 32px);
+      aspect-ratio: 9 / 16;
+      border-radius: clamp(14px, 2.2vmin, 26px);
+      overflow: hidden;
+      background: #090b10;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 26px 70px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(255, 255, 255, 0.06),
+        0 0 64px rgba(238, 108, 64, 0.14);
+      display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    }
-
-    .player-wrap {
-      width: 100%;
-      max-width: 480px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-      padding: 20px;
-    }
-
-    .title {
-      color: #e8e8ec;
-      font-size: 18px;
-      font-weight: 600;
-      letter-spacing: 0.3px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .title span {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #EE6C40;
-      animation: pulse 1.6s ease-in-out infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50%       { opacity: 0.4; transform: scale(0.7); }
-    }
-
-    .video-container {
-      width: 100%;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.06);
-      background: #000;
     }
 
     video {
       width: 100%;
+      height: 100%;
+      object-fit: contain;
       display: block;
-      /* Tidak ada kontrol browser default — gunakan kontrol custom agar tidak ada tombol back */
       outline: none;
+      background: #000;
     }
 
-    .back-btn {
-      color: rgba(255,255,255,0.5);
-      font-size: 13px;
-      text-decoration: none;
-      padding: 8px 16px;
-      border-radius: 20px;
-      border: 1px solid rgba(255,255,255,0.12);
-      transition: all 0.2s;
+    /* ============================================================
+       MOBILE PORTRAIT: KIRI & KANAN TETAP RAPI, VIDEO TETAP BESAR
+       ============================================================ */
+    @media (max-width: 640px) and (orientation: portrait) {
+      .stage {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto;
+        align-content: center;
+        row-gap: clamp(12px, 2.4dvh, 22px);
+        column-gap: 12px;
+        padding: clamp(12px, 2.4dvh, 20px) clamp(14px, 4.5vw, 24px);
+      }
+
+      .side-left {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+        text-align: left;
+      }
+
+      .side-right {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+        text-align: right;
+      }
+
+      .brush-text {
+        font-size: clamp(1.15rem, 5.2vw, 2rem);
+        line-height: 1.05;
+      }
+
+      .video-container {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: min(calc(74vh * 9 / 16), 86vw);
+        width: min(calc(74dvh * 9 / 16), 86vw);
+        max-height: 76dvh;
+        align-self: center;
+      }
     }
-    .back-btn:hover {
-      color: rgba(255,255,255,0.85);
-      border-color: rgba(255,255,255,0.3);
-      background: rgba(255,255,255,0.05);
+
+    @media (prefers-reduced-motion: reduce) {
+      .bg-orb,
+      .dash-flow-1,
+      .dash-flow-2,
+      .dash-flow-3,
+      .orbit-cw,
+      .orbit-ccw,
+      .node-pulse,
+      .node-pulse-delay {
+        animation: none;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="player-wrap">
-    <div class="title">
-      <span></span>
-      ParkSmart — Demo Aplikasi
+  <div class="bg-scene" aria-hidden="true">
+    <div class="bg-orb bg-orb--warm"></div>
+    <div class="bg-orb bg-orb--sage"></div>
+    <div class="bg-grid-dots"></div>
+
+    <svg class="bg-abstract-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill="none">
+      <!-- Lingkaran orbital garis putus-putus berputar -->
+      <g class="orbit-cw">
+        <circle cx="240" cy="210" r="210" stroke="rgba(255,255,255,0.09)" stroke-width="1.6" stroke-dasharray="14 14" />
+        <circle cx="240" cy="210" r="150" stroke="rgba(238,108,64,0.22)" stroke-width="1.4" stroke-dasharray="8 16" />
+      </g>
+
+      <g class="orbit-ccw">
+        <circle cx="1360" cy="690" r="240" stroke="rgba(255,255,255,0.09)" stroke-width="1.6" stroke-dasharray="18 14" />
+        <circle cx="1360" cy="690" r="175" stroke="rgba(116,184,158,0.22)" stroke-width="1.4" stroke-dasharray="10 14" />
+      </g>
+
+      <!-- Garis putus-putus melengkung bergerak (inspirasi jalur navigasi ParkSmart) -->
+      <path
+        class="dash-flow-1"
+        d="M -80 680 C 260 540, 440 760, 820 520 S 1300 220, 1680 310"
+        stroke="rgba(238,108,64,0.26)"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+      <path
+        class="dash-flow-2"
+        d="M -100 260 C 220 380, 490 120, 860 320 S 1340 620, 1700 470"
+        stroke="rgba(255,255,255,0.14)"
+        stroke-width="1.6"
+        stroke-linecap="round"
+      />
+      <path
+        class="dash-flow-3"
+        d="M 120 960 C 380 740, 620 820, 960 660 S 1380 480, 1660 760"
+        stroke="rgba(116,184,158,0.20)"
+        stroke-width="1.8"
+        stroke-linecap="round"
+      />
+
+      <!-- Garis aksen diagonal putus-putus -->
+      <line class="dash-flow-1" x1="-40" y1="840" x2="540" y2="-40" stroke="rgba(255,255,255,0.07)" stroke-width="1.4" />
+      <line class="dash-flow-2" x1="1060" y1="940" x2="1640" y2="60" stroke="rgba(238,108,64,0.14)" stroke-width="1.4" />
+
+      <!-- Node titik aksen -->
+      <circle class="node-pulse" cx="240" cy="210" r="5" fill="#EE6C40" />
+      <circle class="node-pulse-delay" cx="1360" cy="690" r="5" fill="#74B89E" />
+      <circle class="node-pulse-delay" cx="385" cy="605" r="3.5" fill="rgba(255,255,255,0.65)" />
+      <circle class="node-pulse" cx="1225" cy="305" r="3.5" fill="rgba(255,255,255,0.65)" />
+    </svg>
+  </div>
+
+  <main class="stage">
+    <div class="side-panel side-left">
+      <h1 class="brush-text">PARK<br />SMART</h1>
     </div>
 
     <div class="video-container">
@@ -105,18 +376,27 @@
       </video>
     </div>
 
-    <a class="back-btn" href="https://github.com/nanditosetyawan/ParkSmart">
-      ← Kembali ke Repository
-    </a>
-  </div>
+    <div class="side-panel side-right">
+      <div class="brush-text">DEMO APLIKASI</div>
+    </div>
+  </main>
 
   <script>
-    // Auto-play saat halaman dimuat
-    const vid = document.getElementById('vid');
-    vid.addEventListener('canplay', () => {
-      vid.play().catch(() => {});
-    });
+    (function () {
+      var vid = document.getElementById('vid');
+      if (!vid) return;
+      function tryPlay() {
+        var p = vid.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(function () {});
+        }
+      }
+      if (vid.readyState >= 3) {
+        tryPlay();
+      } else {
+        vid.addEventListener('canplay', tryPlay, { once: true });
+      }
+    })();
   </script>
 </body>
 </html>
-
