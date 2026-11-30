@@ -20,9 +20,9 @@
 ---
 
 <p align="center">
-  <video src="docs/parksmart-showcase.mp4" width="100%" controls autoplay muted loop>
-    Browser Anda tidak mendukung tag video. Silakan unduh video di <a href="docs/parksmart-showcase.mp4">sini</a>.
-  </video>
+  <a href="https://raw.githubusercontent.com/nanditosetyawan/ParkSmart/main/docs/parksmart-showcase.mp4">
+    <img src="https://raw.githubusercontent.com/nanditosetyawan/ParkSmart/main/docs/parksmart-showcase-thumb.png" width="380" alt="▶ Tonton Demo ParkSmart — Klik untuk memutar video" />
+  </a>
 </p>
 
 <br>
