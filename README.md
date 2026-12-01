@@ -14,7 +14,6 @@
   <img src="https://img.shields.io/badge/Supabase-Database%20%26%20Storage-3ECF8E?logo=supabase&logoColor=white" alt="Supabase" />
   <img src="https://img.shields.io/badge/Ethereum-Sepolia%20Testnet-627EEA?logo=ethereum&logoColor=white" alt="Ethereum" />
   <img src="https://img.shields.io/badge/AI%20Engine-Groq%20Llama%203-F55036?logo=groq&logoColor=white" alt="Groq AI" />
-
 </p>
 
 ---
