@@ -1328,9 +1328,8 @@
         setBuffering(false, 0);
         markStarted();
         renderIcons();
-        pokeHud();
       });
-      vid.addEventListener('play', function () { renderIcons(); pokeHud(); });
+      vid.addEventListener('play', renderIcons);
       vid.addEventListener('pause', function () {
         setBuffering(false, 0);
         renderIcons();
