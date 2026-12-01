@@ -259,6 +259,19 @@
       background: #07090e;
     }
 
+    .video-container:fullscreen .player-hud,
+    .video-container:-webkit-full-screen .player-hud,
+    .video-container.is-expanded .player-hud {
+      max-width: min(520px, 88vw);
+      margin-inline: auto;
+      bottom: clamp(16px, 3vh, 28px);
+    }
+
+    .video-container.is-playing.is-idle,
+    .video-container.is-playing.is-idle .video-shield {
+      cursor: none;
+    }
+
     video {
       width: 100%;
       height: 100%;
@@ -428,13 +441,6 @@
       opacity: 0;
       transform: translateY(8px);
       pointer-events: none;
-    }
-
-    .video-container.has-started:focus-within .player-hud {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: auto;
-      visibility: visible;
     }
 
     .scrub-wrap {
@@ -775,10 +781,18 @@
       var isScrubbing = false;
       var startX = 0;
       var startY = 0;
+      var lastMoveX = -1;
+      var lastMoveY = -1;
 
       // Pastikan kontrol bawaan browser tetap mati dan PiP dinonaktifkan
       vid.controls = false;
       vid.disablePictureInPicture = true;
+
+      function blurOnPointer(e) {
+        if (e && e.detail > 0 && e.currentTarget && e.currentTarget.blur) {
+          e.currentTarget.blur();
+        }
+      }
 
       function markStarted() {
         if (hasStarted) return;
@@ -834,7 +848,7 @@
         if (hasStarted && !vid.paused && !isScrubbing) {
           idleTimer = setTimeout(function () {
             box.classList.add('is-idle');
-          }, 2300);
+          }, 3000);
         }
       }
 
@@ -957,10 +971,22 @@
         togglePlay();
       });
 
-      centerPlayBtn.addEventListener('click', togglePlay);
-      playPauseBtn.addEventListener('click', togglePlay);
-      muteBtn.addEventListener('click', toggleMute);
-      fsBtn.addEventListener('click', toggleFullscreen);
+      centerPlayBtn.addEventListener('click', function (e) {
+        blurOnPointer(e);
+        togglePlay();
+      });
+      playPauseBtn.addEventListener('click', function (e) {
+        blurOnPointer(e);
+        togglePlay();
+      });
+      muteBtn.addEventListener('click', function (e) {
+        blurOnPointer(e);
+        toggleMute();
+      });
+      fsBtn.addEventListener('click', function (e) {
+        blurOnPointer(e);
+        toggleFullscreen();
+      });
 
       scrubWrap.addEventListener('pointerdown', function (e) {
         isScrubbing = true;
@@ -1000,9 +1026,26 @@
         }
       });
 
-      box.addEventListener('mousemove', pokeHud);
+      function handlePointerActivity(e) {
+        if (e.pointerType && e.pointerType !== 'mouse') return;
+        if (Math.abs(e.clientX - lastMoveX) < 2 && Math.abs(e.clientY - lastMoveY) < 2) return;
+        lastMoveX = e.clientX;
+        lastMoveY = e.clientY;
+        pokeHud();
+      }
+
+      box.addEventListener('mousemove', handlePointerActivity);
+      box.addEventListener('pointermove', handlePointerActivity);
+      box.addEventListener('focusin', function (e) {
+        if (hasStarted && e.target && e.target.matches && e.target.matches(':focus-visible')) {
+          pokeHud();
+        }
+      });
       box.addEventListener('mouseleave', function () {
-        if (!vid.paused && !isScrubbing) box.classList.add('is-idle');
+        lastMoveX = -1;
+        lastMoveY = -1;
+        if (idleTimer) clearTimeout(idleTimer);
+        if (hasStarted && !vid.paused && !isScrubbing) box.classList.add('is-idle');
       });
 
       document.addEventListener('keydown', function (e) {
@@ -1046,9 +1089,15 @@
         renderIcons();
         box.classList.remove('is-idle');
       });
+      function onFullscreenChange() {
+        lastMoveX = -1;
+        lastMoveY = -1;
+        renderIcons();
+        pokeHud();
+      }
       vid.addEventListener('volumechange', renderIcons);
-      document.addEventListener('fullscreenchange', renderIcons);
-      document.addEventListener('webkitfullscreenchange', renderIcons);
+      document.addEventListener('fullscreenchange', onFullscreenChange);
+      document.addEventListener('webkitfullscreenchange', onFullscreenChange);
 
       function tryPlay() {
         var p = vid.play();
