@@ -259,14 +259,6 @@
       background: #07090e;
     }
 
-    .video-container:fullscreen .player-hud,
-    .video-container:-webkit-full-screen .player-hud,
-    .video-container.is-expanded .player-hud {
-      max-width: min(520px, 88vw);
-      margin-inline: auto;
-      bottom: clamp(16px, 3vh, 28px);
-    }
-
     .video-container.is-playing.is-idle,
     .video-container.is-playing.is-idle .video-shield {
       cursor: none;
@@ -783,10 +775,19 @@
       var startY = 0;
       var lastMoveX = -1;
       var lastMoveY = -1;
+      var lastPointerType = 'mouse';
+      var lastTouchTime = 0;
 
       // Pastikan kontrol bawaan browser tetap mati dan PiP dinonaktifkan
       vid.controls = false;
       vid.disablePictureInPicture = true;
+
+      function isTouchInteraction(e) {
+        if (e && e.pointerType) {
+          return e.pointerType !== 'mouse';
+        }
+        return lastPointerType !== 'mouse' || (Date.now() - lastTouchTime) < 800;
+      }
 
       function blurOnPointer(e) {
         if (e && e.detail > 0 && e.currentTarget && e.currentTarget.blur) {
@@ -929,7 +930,14 @@
       });
 
       // Deteksi ketuk vs tekan lama (long press anti-download di mobile)
+      shield.addEventListener('touchstart', function () {
+        lastPointerType = 'touch';
+        lastTouchTime = Date.now();
+      }, { passive: true });
+
       shield.addEventListener('pointerdown', function (e) {
+        lastPointerType = e.pointerType || 'mouse';
+        if (lastPointerType !== 'mouse') lastTouchTime = Date.now();
         if (e.button === 2) return;
         longPressed = false;
         startX = e.clientX;
@@ -962,10 +970,18 @@
         }
       });
 
-      // Menggunakan native click agar browser mobile mengizinkan play() dengan suara
-      shield.addEventListener('click', function () {
+      // Pada touchscreen, ketuk layar saat video jalan hanya memicu HUD kontrol panel (tidak auto-stop)
+      shield.addEventListener('click', function (e) {
         if (longPressed) {
           longPressed = false;
+          return;
+        }
+        if (isTouchInteraction(e)) {
+          if (hasStarted) {
+            pokeHud();
+          } else {
+            togglePlay();
+          }
           return;
         }
         togglePlay();
@@ -1027,12 +1043,26 @@
       });
 
       function handlePointerActivity(e) {
-        if (e.pointerType && e.pointerType !== 'mouse') return;
+        if (e.pointerType === 'mouse' && (Date.now() - lastTouchTime) >= 800) {
+          lastPointerType = 'mouse';
+        }
+        if (isTouchInteraction(e)) return;
         if (Math.abs(e.clientX - lastMoveX) < 2 && Math.abs(e.clientY - lastMoveY) < 2) return;
         lastMoveX = e.clientX;
         lastMoveY = e.clientY;
         pokeHud();
       }
+
+      box.addEventListener('touchstart', function () {
+        lastPointerType = 'touch';
+        lastTouchTime = Date.now();
+      }, { passive: true });
+      box.addEventListener('pointerdown', function (e) {
+        if (e.pointerType) {
+          lastPointerType = e.pointerType;
+          if (e.pointerType !== 'mouse') lastTouchTime = Date.now();
+        }
+      });
 
       box.addEventListener('mousemove', handlePointerActivity);
       box.addEventListener('pointermove', handlePointerActivity);
