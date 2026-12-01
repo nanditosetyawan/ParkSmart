@@ -347,10 +347,90 @@
       outline-offset: 2px;
     }
 
-    .video-container.is-playing .center-play-btn {
+    .video-container.is-playing .center-play-btn,
+    .video-container.is-buffering .center-play-btn {
       opacity: 0;
       pointer-events: none;
       transform: translate(-50%, -50%) scale(0.86);
+    }
+
+    /* Indikator loading minimalis di tengah layar saat buffering sinyal lambat */
+    .buffer-indicator {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 3;
+      width: clamp(46px, 6vmin, 56px);
+      height: clamp(46px, 6vmin, 56px);
+      border-radius: 50%;
+      background: rgba(14, 18, 27, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, -50%) scale(0.9);
+      transition: opacity 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .video-container.is-buffering .buffer-indicator {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .buffer-svg {
+      position: absolute;
+      inset: 4px;
+      width: calc(100% - 8px);
+      height: calc(100% - 8px);
+      transform: rotate(-90deg);
+    }
+
+    .buffer-ring-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.14);
+      stroke-width: 2.5;
+    }
+
+    .buffer-ring-orbit {
+      fill: none;
+      stroke: rgba(244, 162, 97, 0.50);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-dasharray: 28 86;
+      transform-origin: center;
+      animation: bufferSpin 1.3s linear infinite;
+    }
+
+    .buffer-ring-progress {
+      fill: none;
+      stroke: #ee6c40;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-dasharray: 113.1;
+      stroke-dashoffset: 113.1;
+      transition: stroke-dashoffset 220ms ease;
+    }
+
+    .buffer-pct {
+      position: relative;
+      z-index: 1;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 10.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: rgba(252, 249, 242, 0.94);
+      letter-spacing: -0.01em;
+    }
+
+    @keyframes bufferSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
     }
 
     /* Pill pemberitahuan halus ketika pengguna menekan/klik-kanan video */
@@ -452,6 +532,18 @@
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.20);
       transition: height 140ms ease;
+    }
+
+    .scrub-buffer {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.28);
+      pointer-events: none;
+      transition: width 220ms ease;
     }
 
     .scrub-wrap:hover .scrub-track,
@@ -596,7 +688,8 @@
       .orbit-cw,
       .orbit-ccw,
       .node-pulse,
-      .node-pulse-delay {
+      .node-pulse-delay,
+      .buffer-ring-orbit {
         animation: none;
       }
     }
@@ -685,6 +778,15 @@
         </svg>
       </button>
 
+      <div class="buffer-indicator" id="bufferIndicator" role="status" aria-live="polite" aria-label="Memuat video">
+        <svg class="buffer-svg" viewBox="0 0 44 44" aria-hidden="true">
+          <circle class="buffer-ring-track" cx="22" cy="22" r="18"></circle>
+          <circle class="buffer-ring-orbit" cx="22" cy="22" r="18"></circle>
+          <circle class="buffer-ring-progress" id="bufferArc" cx="22" cy="22" r="18"></circle>
+        </svg>
+        <span class="buffer-pct" id="bufferPct">0%</span>
+      </div>
+
       <div class="shield-toast" id="shieldToast" role="status" aria-live="polite">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
@@ -705,6 +807,7 @@
           aria-valuenow="0"
         >
           <div class="scrub-track">
+            <div class="scrub-buffer" id="scrubBuffer"></div>
             <div class="scrub-fill" id="scrubFill">
               <span class="scrub-thumb"></span>
             </div>
@@ -753,6 +856,8 @@
       var vid = document.getElementById('vid');
       var shield = document.getElementById('videoShield');
       var centerPlayBtn = document.getElementById('centerPlayBtn');
+      var bufferArc = document.getElementById('bufferArc');
+      var bufferPct = document.getElementById('bufferPct');
       var playPauseBtn = document.getElementById('playPauseBtn');
       var playPauseIcon = document.getElementById('playPauseIcon');
       var muteBtn = document.getElementById('muteBtn');
@@ -760,6 +865,7 @@
       var fsBtn = document.getElementById('fsBtn');
       var fsIcon = document.getElementById('fsIcon');
       var scrubWrap = document.getElementById('scrubWrap');
+      var scrubBuffer = document.getElementById('scrubBuffer');
       var scrubFill = document.getElementById('scrubFill');
       var timeLabel = document.getElementById('timeLabel');
       var shieldToast = document.getElementById('shieldToast');
@@ -769,6 +875,9 @@
       var idleTimer = null;
       var toastTimer = null;
       var pressTimer = null;
+      var bufferShowTimer = null;
+      var maxBufferPct = 0;
+      var RING_CIRCUMFERENCE = 2 * Math.PI * 18;
       var longPressed = false;
       var isScrubbing = false;
       var startX = 0;
@@ -862,11 +971,84 @@
         }, 1450);
       }
 
+      function getBufferedEnd(cur) {
+        if (!vid.buffered || vid.buffered.length === 0) return cur;
+        var nearestEnd = cur;
+        for (var i = 0; i < vid.buffered.length; i++) {
+          var s = vid.buffered.start(i);
+          var e = vid.buffered.end(i);
+          if (s <= cur + 0.5 && e >= cur - 0.1) {
+            return e;
+          }
+          if (e > cur && (nearestEnd === cur || s < nearestEnd)) {
+            nearestEnd = e;
+          }
+        }
+        return nearestEnd;
+      }
+
+      function updateBufferDisplay() {
+        var dur = vid.duration || 0;
+        var cur = vid.currentTime || 0;
+        var rangeEnd = getBufferedEnd(cur);
+
+        if (scrubBuffer && dur > 0) {
+          var barPct = Math.min(100, Math.max(0, (rangeEnd / dur) * 100));
+          scrubBuffer.style.width = barPct.toFixed(2) + '%';
+        }
+
+        if (!bufferArc || !bufferPct) return;
+        var ahead = Math.max(0, rangeEnd - cur);
+        var targetAhead = dur > 0 ? Math.min(4.0, Math.max(1.2, dur - cur)) : 4.0;
+        var pct = vid.readyState >= 3
+          ? 100
+          : Math.min(99, Math.max(0, Math.round((ahead / targetAhead) * 100)));
+        if (box.classList.contains('is-buffering')) {
+          maxBufferPct = Math.max(maxBufferPct, pct);
+          pct = maxBufferPct;
+        }
+        bufferPct.textContent = pct + '%';
+        bufferArc.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - pct / 100)).toFixed(2);
+      }
+
+      function setBuffering(active, delayMs) {
+        if (bufferShowTimer) {
+          clearTimeout(bufferShowTimer);
+          bufferShowTimer = null;
+        }
+        if (!active || vid.paused || vid.ended) {
+          maxBufferPct = 0;
+          box.classList.remove('is-buffering');
+          return;
+        }
+        var wait = typeof delayMs === 'number' ? delayMs : 160;
+        var reveal = function () {
+          bufferShowTimer = null;
+          if (!vid.paused && !vid.ended && vid.readyState < 3) {
+            updateBufferDisplay();
+            box.classList.add('is-buffering');
+          }
+        };
+        if (wait <= 0) {
+          reveal();
+        } else {
+          bufferShowTimer = setTimeout(reveal, wait);
+        }
+      }
+
       function togglePlay() {
         if (vid.paused || vid.ended) {
+          if (vid.readyState < 3) {
+            setBuffering(true, 160);
+          }
           var p = vid.play();
-          if (p && typeof p.catch === 'function') p.catch(function () {});
+          if (p && typeof p.catch === 'function') {
+            p.catch(function () {
+              setBuffering(false, 0);
+            });
+          }
         } else {
+          setBuffering(false, 0);
           vid.pause();
         }
         pokeHud();
@@ -1102,19 +1284,60 @@
         }
       });
 
-      vid.addEventListener('loadedmetadata', renderProgress);
+      vid.addEventListener('loadedmetadata', function () {
+        renderProgress();
+        updateBufferDisplay();
+      });
+      vid.addEventListener('progress', updateBufferDisplay);
+      vid.addEventListener('waiting', function () {
+        if (!vid.paused && !vid.ended) {
+          setBuffering(true, 160);
+        }
+      });
+      vid.addEventListener('stalled', function () {
+        if (!vid.paused && !vid.ended && vid.readyState < 3) {
+          setBuffering(true, 0);
+        }
+      });
+      vid.addEventListener('seeking', function () {
+        maxBufferPct = 0;
+        if (!vid.paused && !vid.ended && vid.readyState < 3) {
+          setBuffering(true, 180);
+        }
+      });
+      vid.addEventListener('seeked', function () {
+        updateBufferDisplay();
+        if (vid.readyState >= 3) setBuffering(false, 0);
+      });
+      vid.addEventListener('canplay', function () {
+        setBuffering(false, 0);
+        updateBufferDisplay();
+      });
+      vid.addEventListener('canplaythrough', function () {
+        setBuffering(false, 0);
+        updateBufferDisplay();
+      });
+      vid.addEventListener('error', function () {
+        setBuffering(false, 0);
+      });
       vid.addEventListener('timeupdate', function () {
         if (!hasStarted && vid.currentTime > 0.05) markStarted();
         if (!isScrubbing) renderProgress();
       });
       vid.addEventListener('playing', function () {
+        setBuffering(false, 0);
         markStarted();
         renderIcons();
         pokeHud();
       });
       vid.addEventListener('play', function () { renderIcons(); pokeHud(); });
-      vid.addEventListener('pause', function () { renderIcons(); box.classList.remove('is-idle'); });
+      vid.addEventListener('pause', function () {
+        setBuffering(false, 0);
+        renderIcons();
+        box.classList.remove('is-idle');
+      });
       vid.addEventListener('ended', function () {
+        setBuffering(false, 0);
         markStarted();
         renderIcons();
         box.classList.remove('is-idle');
@@ -1140,6 +1363,7 @@
 
       renderIcons();
       renderProgress();
+      updateBufferDisplay();
       if (vid.readyState >= 3) {
         tryPlay();
       } else {
